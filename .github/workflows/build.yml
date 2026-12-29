@@ -5,7 +5,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: unzip -q nukkit-retro_0.14.3-0.15.10.zip -d src-build
+      - run: unzip -q nukkit-retro_0-14-3-0-15-10.zip -d src-build
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
