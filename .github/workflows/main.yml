@@ -1,0 +1,19 @@
+name: build
+on: workflow_dispatch
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: unzip -q nukkit.zip -d src-build
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - run: mvn -B clean package -DskipTests
+        working-directory: src-build
+      - run: cp "$(ls -S src-build/target/*.jar | head -n1)" server.jar
+      - uses: actions/upload-artifact@v4
+        with:
+          name: server
+          path: server.jar
