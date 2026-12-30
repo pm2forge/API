@@ -1,19 +1,34 @@
-name: build
-on: workflow_dispatch
+name: Decompile server.jar
+
+on:
+  workflow_dispatch:
+
 jobs:
-  build:
+  decompile:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: unzip -q nukkit.zip -d src-build
+
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: 17
-      - run: mvn -B clean package -DskipTests
-        working-directory: src-build
-      - run: cp "$(ls -S src-build/target/*.jar | head -n1)" server.jar
+          java-version: '21'
+
+      - name: Download Vineflower
+        run: curl -fL -o vineflower.jar https://repo1.maven.org/maven2/org/vineflower/vineflower/1.11.2/vineflower-1.11.2.jar
+
+      - name: Decompile cn/ (the Nukkit code)
+        run: |
+          mkdir classes src
+          unzip -q server.jar 'cn/*' -d classes
+          java -jar vineflower.jar -e=server.jar classes/ src/
+          # keep the resource files next to the source
+          mkdir resources
+          unzip -q server.jar -x '*.class' -d resources
+
       - uses: actions/upload-artifact@v4
         with:
-          name: server
-          path: server.jar
+          name: server-source
+          path: |
+            src/
+            resources/
